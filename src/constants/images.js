@@ -1,0 +1,25 @@
+const IMAGES = {
+  // ONBOARDING1: require('https://e7.pngegg.com/pngimages/924/683/png-clipart-chinese-noodles-bikaneri-bhujia-chaat-bhelpuri-sev-mamra-others-thumbnail.png'),
+  // ONBOARDING2: require('https://e7.pngegg.com/pngimages/924/683/png-clipart-chinese-noodles-bikaneri-bhujia-chaat-bhelpuri-sev-mamra-others-thumbnail.png'),
+  // ONBOARDING3: require('https://e7.pngegg.com/pngimages/924/683/png-clipart-chinese-noodles-bikaneri-bhujia-chaat-bhelpuri-sev-mamra-others-thumbnail.png'),
+  // ONBOARDING4: require('../assets/images/onboarding4.png'),
+  BHUJIYA: require('../assets/images/bhujiya.png'),
+  BHUJIYA2: require('../assets/images/bhujiya2.jpg'),
+  CHIPS: require('../assets/images/chips.png'),
+  CHOCLATE: require('../assets/images/choc.png'),
+  DAAL: require('../assets/images/daal.png'),
+  KETCHUP: require('../assets/images/ketch.png'),
+  COFFEE: require('../assets/images/nesc.png'),
+  OIL: require('../assets/images/oil.png'),
+  VICS: require('../assets/images/vics.png'),
+  VITA: require('../assets/images/vita.png'),
+  BHUJIYA11: require('../assets/images/bhujiya.png'),
+  BHUJIYA12: require('../assets/images/bhujiya2.jpg'),
+  BHUJIYA13: require('../assets/images/bhujiya2.jpg'),
+  BHUJIYA14: require('../assets/images/bhujiya.png'),
+  BHUJIYA15: require('../assets/images/bhujiya.png'),
+  BHUJIYA16: require('../assets/images/bhujiya2.jpg'),
+  SUCCESS: require('../assets/images/success.png'),
+};
+
+export {IMAGES};
