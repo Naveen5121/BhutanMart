@@ -1,8 +1,7 @@
-import {View, Text, Image, Animated} from 'react-native';
+import {View, Text, Image, Animated, ScrollView} from 'react-native';
 import React, {useMemo, useEffect, useState, useRef} from 'react';
 import styles from './style';
 import {IMAGES} from '../../../constants/images';
-import AutoScroll from '@homielab/react-native-auto-scroll';
 import CustomBtn from '../../../components/custom-btn';
 import InputBox from '../../../components/input-box';
 import ArrowBtn from '../../../components/arrow-btn';
@@ -71,16 +70,17 @@ export default function OnboardingScreen(props) {
 
   return (
     <View style={styles.container} pointerEvents="auto">
-      <AutoScroll
+      <ScrollView
+        horizontal
         style={styles.autoscroll}
-        endPaddingWidth={0}
-        duration={10000}>
+        showsHorizontalScrollIndicator={false}
+        scrollEnabled={false}>
         <View style={styles.gridContainer}>
           {rows.map((row, rowIndex) => (
             <MemoizedRow key={rowIndex} row={row} rowIndex={rowIndex} />
           ))}
         </View>
-      </AutoScroll>
+      </ScrollView>
 
       <Animated.ScrollView
         keyboardDismissMode={'on-drag'}

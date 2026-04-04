@@ -71,6 +71,18 @@ export default StyleSheet.create({
     // backgroundColor: 'red',
     // width: width - 150,
   },
+  singleOtpInput: {
+    color: COLORS.PRIMARY,
+    backgroundColor: '#FAFAFA',
+    borderRadius: 10,
+    height: 50,
+    fontSize: 22,
+    width: width - 120,
+    fontFamily: FONT_FAMILY.primarySemiBold,
+    alignSelf: 'center',
+    marginTop: 12,
+    marginBottom: 4,
+  },
 
   underlineStyleBase: {
     color: COLORS.PRIMARY,

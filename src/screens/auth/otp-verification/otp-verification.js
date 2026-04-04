@@ -1,10 +1,16 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, Image, StatusBar, TouchableOpacity} from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StatusBar,
+  TouchableOpacity,
+  TextInput,
+} from 'react-native';
 
 import styles from './style';
 import {COLORS} from '../../../constants/colors';
 import Feather from 'react-native-vector-icons/Feather';
-import OTPInputView from '@twotalltotems/react-native-otp-input';
 import {AuthContext} from '../../../../auth-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -103,13 +109,15 @@ export default function OtpVerification(props) {
         </View>
         <Text style={styles.code}>Enter 4 digit code</Text>
         <View style={{}}>
-          <OTPInputView
-            style={styles.otpInput}
-            pinCount={4}
-            codeInputFieldStyle={styles.underlineStyleBase}
-            codeInputHighlightStyle={styles.underlineStyleHighLighted}
-            onCodeChanged={code => setOtp(code)}
-            autoFocusOnLoad={false}
+          <TextInput
+            value={otp || ''}
+            onChangeText={code => setOtp(code.replace(/[^0-9]/g, ''))}
+            keyboardType="number-pad"
+            maxLength={4}
+            style={styles.singleOtpInput}
+            placeholder="----"
+            placeholderTextColor={COLORS.LIGHT_GREY2}
+            textAlign="center"
           />
           {timer ? (
             <TouchableOpacity>
