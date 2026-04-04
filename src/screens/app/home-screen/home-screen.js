@@ -26,6 +26,7 @@ function HomeScreen(props) {
   const [isLoading, setIsLoading] = useState(true);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const scrollRef = useRef(null);
+  const backToTopAnim = useRef(new Animated.Value(0)).current;
 
   async function fetchData() {
     try {
@@ -51,10 +52,32 @@ function HomeScreen(props) {
     fetchData();
   }, [isVisible]);
 
+  useEffect(() => {
+    Animated.timing(backToTopAnim, {
+      toValue: showBackToTop ? 1 : 0,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [showBackToTop, backToTopAnim]);
+
   return (
     <View style={{flex: 1, backgroundColor: COLORS.WHITE}}>
-      {showBackToTop ? (
-        <View style={styles.backtopBtn}>
+      <Animated.View
+        pointerEvents={showBackToTop ? 'auto' : 'none'}
+        style={[
+          styles.backtopBtn,
+          {
+            opacity: backToTopAnim,
+            transform: [
+              {
+                translateY: backToTopAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [10, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
           <TouchableOpacity
             style={styles.topBtn}
             onPress={() => scrollRef.current?.scrollTo({y: 0, animated: true})}>
@@ -65,8 +88,7 @@ function HomeScreen(props) {
             />
             <Text style={styles.backtotop}>Back to Top</Text>
           </TouchableOpacity>
-        </View>
-      ) : null}
+      </Animated.View>
 
       <View style={styles.panelContainer}>
         <View style={styles.transparent}>

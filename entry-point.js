@@ -95,7 +95,7 @@ export default function App() {
     const permissionGranted = await checkLocationPermissions();
     if (!permissionGranted) return null;
 
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       Geolocation.getCurrentPosition(
         async position => {
           const locationData = position.coords;
@@ -121,7 +121,8 @@ export default function App() {
         error => {
           console.error('Geolocation error:', error);
           ToastAlertMsg('Location Error', error.message);
-          reject(error);
+          // Location is optional for auth flow; continue app bootstrap.
+          resolve(null);
         },
         {
           enableHighAccuracy: true,
@@ -178,6 +179,14 @@ export default function App() {
         }
       } catch (e) {
         console.error('App init error:', e);
+        dispatch({
+          type: 'RESTORE_TOKEN',
+          token: userToken,
+          id: userId,
+          location: null,
+          userProfile: null,
+          cartCount: 0,
+        });
       }
 
       SplashScreen.hide();
@@ -247,8 +256,7 @@ export default function App() {
         {state.isLoading
           ? null
           : (() => {
-              const shouldShowApp =
-                state.userToken && state.userId && state.location;
+              const shouldShowApp = state.userToken && state.userId;
               const Navigator = shouldShowApp
                 ? require('./src/navigations/app-navigator').default
                 : require('./src/navigations/auth-navigator').default;

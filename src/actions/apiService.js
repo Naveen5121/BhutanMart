@@ -22,11 +22,10 @@ export const makeGetRequest = async url => {
     //  console.log('make GET Final request = ' + url);
     let controller = new AbortController();
     setTimeout(() => controller.abort(), GET_REQUEST_TIMEOUT);
-    const response = await fetch(
-      url,
-      {signal: controller.signal},
-      constructGetRequestOptions(),
-    );
+    const response = await fetch(url, {
+      ...constructGetRequestOptions(),
+      signal: controller.signal,
+    });
     const json = await response.json();
     if (json) {
       //  console.log('http GET OK');
@@ -62,11 +61,10 @@ export const makeGetRequestWithToken = async url => {
     let token = await AsyncStorage.getItem('accessToken');
     let controller = new AbortController();
     setTimeout(() => controller.abort(), GET_REQUEST_TIMEOUT);
-    const response = await fetch(
-      url,
-      constructGetRequestWithTokenOptions(token),
-      {signal: controller.signal},
-    );
+    const response = await fetch(url, {
+      ...constructGetRequestWithTokenOptions(token),
+      signal: controller.signal,
+    });
     const json = await response.json();
 
     if (json) {
@@ -96,7 +94,8 @@ export const makePostRequest = async (url, payload) => {
     console.log('make POST request FINAL= ' + url);
     let controller = new AbortController();
     setTimeout(() => controller.abort(), POST_REQUEST_TIMEOUT);
-    const response = await fetch(url, constructPostRequestOptions(payload), {
+    const response = await fetch(url, {
+      ...constructPostRequestOptions(payload),
       signal: controller.signal,
     });
 
@@ -127,13 +126,10 @@ export const makePostRequestWithToken = async (url, payload) => {
     console.log(token);
     let controller = new AbortController();
     setTimeout(() => controller.abort(), POST_REQUEST_TIMEOUT);
-    const response = await fetch(
-      url,
-      constructPostRequestWithTokenOptions(payload, token),
-      {
-        signal: controller.signal,
-      },
-    );
+    const response = await fetch(url, {
+      ...constructPostRequestWithTokenOptions(payload, token),
+      signal: controller.signal,
+    });
     const json = await response.json();
 
     console.log(json);

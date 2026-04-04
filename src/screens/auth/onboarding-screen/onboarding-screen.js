@@ -1,4 +1,4 @@
-import {View, Text, Image, Animated, ScrollView} from 'react-native';
+import {View, Text, Image, Animated, ScrollView, Dimensions} from 'react-native';
 import React, {useMemo, useEffect, useState, useRef} from 'react';
 import styles from './style';
 import {IMAGES} from '../../../constants/images';
@@ -13,6 +13,11 @@ import API from '../../../actions/api';
 import ToastAlertMsg from '../../../components/toast-alert-msg';
 
 export default function OnboardingScreen(props) {
+  const bgScrollRef = useRef(null);
+  const scrollXRef = useRef(0);
+  const contentWidthRef = useRef(0);
+  const windowWidth = Dimensions.get('window').width;
+
   const rows = useMemo(() => {
     const imageArray = Object.values(IMAGES); // Convert IMAGES object to an array
     const result = [];
@@ -68,13 +73,30 @@ export default function OnboardingScreen(props) {
     }
   }, [keyboardOffsetHeight]);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const maxOffset = Math.max(0, contentWidthRef.current - windowWidth);
+      if (!maxOffset || !bgScrollRef.current) return;
+
+      const next = scrollXRef.current + 0.8;
+      scrollXRef.current = next >= maxOffset ? 0 : next;
+      bgScrollRef.current.scrollTo({x: scrollXRef.current, animated: false});
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [windowWidth]);
+
   return (
     <View style={styles.container} pointerEvents="auto">
       <ScrollView
+        ref={bgScrollRef}
         horizontal
         style={styles.autoscroll}
         showsHorizontalScrollIndicator={false}
-        scrollEnabled={false}>
+        scrollEnabled={false}
+        onContentSizeChange={w => {
+          contentWidthRef.current = w;
+        }}>
         <View style={styles.gridContainer}>
           {rows.map((row, rowIndex) => (
             <MemoizedRow key={rowIndex} row={row} rowIndex={rowIndex} />

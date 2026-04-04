@@ -17,7 +17,7 @@ const API = {
         phone_no,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -33,7 +33,7 @@ const API = {
         otp,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return data;
@@ -49,7 +49,7 @@ const API = {
         email: emailId,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -68,7 +68,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -89,7 +89,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -101,7 +101,7 @@ const API = {
     try {
       const data = await makeGetRequest(BASE_URL + '/banner');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -113,7 +113,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/item');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -125,7 +125,7 @@ const API = {
     try {
       const data = await makeGetRequest(BASE_URL + '/category');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -137,7 +137,7 @@ const API = {
     try {
       const data = await makeGetRequest(BASE_URL + '/main_category');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -154,7 +154,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -173,7 +173,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -187,7 +187,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/product');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -205,7 +205,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -225,7 +225,7 @@ const API = {
         order_by,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -241,7 +241,7 @@ const API = {
         BASE_URL + '/service_list_by_service_type',
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -253,7 +253,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/service_list');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -271,7 +271,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -285,7 +285,7 @@ const API = {
         category_id: category_id,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -300,7 +300,7 @@ const API = {
         sort_by: sortId,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -316,7 +316,7 @@ const API = {
         max_val: maxVal,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -330,7 +330,7 @@ const API = {
         keyword: keyword,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -348,7 +348,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -366,7 +366,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -383,7 +383,7 @@ const API = {
         name: name,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -402,7 +402,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -436,7 +436,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -471,7 +471,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -488,7 +488,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -505,7 +505,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -517,7 +517,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/get_all_address');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -529,7 +529,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/get_wishlist');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -543,7 +543,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/view_cart');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -562,7 +562,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -579,7 +579,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -599,7 +599,7 @@ const API = {
         edit_id: edit_id,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -616,7 +616,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -633,7 +633,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -651,7 +651,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -669,7 +669,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -688,7 +688,7 @@ const API = {
         delivery_date_time: datetime,
       });
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -700,7 +700,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/view_profile');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         //console.log('Token Expire');
@@ -715,7 +715,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/coupon');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -736,7 +736,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -776,7 +776,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -788,7 +788,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/get_all_state');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -807,7 +807,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -825,7 +825,7 @@ const API = {
         },
       );
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       }
     } catch (error) {
@@ -837,7 +837,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/about_us');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -851,7 +851,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/support');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -865,7 +865,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/terms_condition');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -879,7 +879,7 @@ const API = {
     try {
       const data = await makeGetRequestWithToken(BASE_URL + '/privacy_policy');
 
-      if (data.success) {
+      if (data && (data.success === true || data.success === 'true')) {
         return data;
       } else {
         return 0;
@@ -891,3 +891,4 @@ const API = {
 };
 
 export default API;
+
