@@ -13,7 +13,6 @@ import {AuthContext} from '../../auth-context';
 
 import API from '../actions/api';
 import {COLORS} from '../constants/colors';
-import {color} from 'react-native-elements/dist/helpers';
 import {FONT_FAMILY} from '../constants/font-family';
 import Feather from 'react-native-vector-icons/Feather';
 

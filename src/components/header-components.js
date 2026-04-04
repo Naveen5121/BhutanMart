@@ -10,7 +10,6 @@ import Feather from 'react-native-vector-icons/Feather';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import FontAwesome from 'react-native-vector-icons/FontAwesome5';
 import {AuthContext} from '../../auth-context';
-import {Badge} from 'react-native-elements';
 
 const GradientBackground = () => (
   <LinearGradient
@@ -66,15 +65,9 @@ const CartIcon = () => {
       }}>
       <Ionicons name="cart-outline" color={COLORS.PRIMARY} size={22} />
       {cartCount > 0 && (
-        <Badge
-          status="error"
-          containerStyle={{
-            position: 'absolute',
-            right: -10,
-            top: -5,
-          }}
-          value={cartCount}
-        />
+        <View style={styles.cartBadgeContainer}>
+          <Text style={styles.cartBadgeText}>{cartCount}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
@@ -185,6 +178,23 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontFamily: FONT_FAMILY.primaryBold,
     color: COLORS.WHITE,
+  },
+  cartBadgeContainer: {
+    position: 'absolute',
+    right: -10,
+    top: -5,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: COLORS.RED,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartBadgeText: {
+    color: COLORS.WHITE,
+    fontSize: 10,
+    fontFamily: FONT_FAMILY.primaryBold,
   },
   location: {
     fontSize: 13,
