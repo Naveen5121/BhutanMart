@@ -19,7 +19,11 @@ import {
 import AnimatedHeader from '../animation/animated-header/animated-header';
 import SearchInputBox from '../../../components/SearchInputBox';
 import ContentContainer from '../ContentContainer/ContentContainer';
-import Animated, {useAnimatedStyle, withTiming} from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+  useSharedValue,
+} from 'react-native-reanimated';
 import {COLORS} from '../../../constants/colors';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {AuthContext} from '../../../../auth-context';
@@ -27,34 +31,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
 import API from '../../../actions/api';
 
-function HomeScreen({props}) {
+function HomeScreen(props) {
   const navigation = useNavigation();
   const isVisible = useIsFocused();
-  const {updateUserProfile, signOut} =
-    React.useContext(AuthContext).authContext;
-  const [isLoading, setIsLoading] = useState(true);
-  // const signOutUser = async () => {
-  //   try {
-  //     await AsyncStorage.removeItem('userId');
-  //     await AsyncStorage.removeItem('accessToken');
+  const context = React.useContext(AuthContext);
+  const {updateUserProfile, signOut} = context?.authContext || {};
 
-  //     signOut({});
-  //   } catch (e) {
-  //     console.log(e);
-  //   }
-  // };
+  const [isLoading, setIsLoading] = useState(true);
 
   async function fetchData() {
     try {
       const profile = await API.getUserProfile();
 
       if (profile.success === 'true') {
-        updateUserProfile({userProfile: profile.extraData.profile});
+        updateUserProfile &&
+          updateUserProfile({userProfile: profile.extraData.profile});
       } else {
         await AsyncStorage.removeItem('userId');
         await AsyncStorage.removeItem('accessToken');
         await AsyncStorage.removeItem('userType');
-        signOut({});
+        signOut && signOut({});
       }
 
       setIsLoading(false);
@@ -66,15 +62,16 @@ function HomeScreen({props}) {
   const NOTICE_HEIGHT = -(NoticeHeight + 12);
 
   const {scrollY, expand} = useCollapsibleContext();
-  const previousScroll = useRef(0);
+  const previousScroll = useSharedValue(0);
 
   const backToTopStyle = useAnimatedStyle(() => {
+    if (!scrollY) return {opacity: 0};
     const isScrollingUp =
-      scrollY.value < previousScroll.current && scrollY.value > 180;
+      scrollY.value < previousScroll.value && scrollY.value > 180;
     const opacity = withTiming(isScrollingUp ? 1 : 0, {duration: 300});
     const translateY = withTiming(isScrollingUp ? 0 : 10, {duration: 300});
 
-    previousScroll.current = scrollY.value;
+    previousScroll.value = scrollY.value;
     return {
       opacity,
       transform: [{translateY}],

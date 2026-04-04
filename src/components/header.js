@@ -13,7 +13,7 @@ export default function Header({showNotice, logOut}) {
 
   return (
     <View style={styles.subContainer}>
-      <View activeOpacity={0.8} onPress={showNotice}>
+      <TouchableOpacity activeOpacity={0.8} onPress={showNotice}>
         <Text style={styles.delivery}>Bhutan Mart</Text>
         {/*  <Text style={styles.delivery}>BulkMart</Text> */}
         <View style={styles.rowContainer}>
@@ -31,7 +31,7 @@ export default function Header({showNotice, logOut}) {
             style={{top: -2}}
           />
         </View>
-      </View>
+      </TouchableOpacity>
 
       <TouchableOpacity onPress={logOut}>
         <MaterialCommunityIcons

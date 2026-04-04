@@ -101,16 +101,6 @@ export default function ContentContainer(props) {
         const count = cart.extraData.cart.length;
         setCartCount(count);
         updateCartCount({cartCount: count});
-
-        if (count > 0) {
-          setShowFloating(true);
-
-          Animated.timing(translateY, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: true,
-          }).start();
-        }
       }
     } catch (error) {
       console.log(error);

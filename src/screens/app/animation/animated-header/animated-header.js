@@ -9,6 +9,7 @@ export default function AnimatedHeader({showNotice, logOut}) {
   const {scrollY} = useCollapsibleContext();
 
   const headerAnimatedStyle = useAnimatedStyle(() => {
+    if (!scrollY) return {opacity: 1};
     const opacity = interpolate(scrollY.value, [0, 120], [1, 0]);
     return {opacity};
   });

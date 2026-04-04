@@ -11,22 +11,26 @@ import RollingBar from 'react-native-rolling-bar';
 import {FONT_FAMILY} from '../constants/font-family';
 import {useNavigation} from '@react-navigation/native';
 
+const AnimatedStickyView = Animated.createAnimatedComponent(StickyView);
+
 export default function SearchInputBox(props) {
   const navigation = useNavigation();
   const {scrollY} = useCollapsibleContext();
 
   const animatedShadow = useAnimatedStyle(() => {
+    if (!scrollY) return {opacity: 0};
     const opacity = interpolate(scrollY.value, [0, 140], [0, 1]);
     return {opacity};
   });
 
   const bgColorChnages = useAnimatedStyle(() => {
+    if (!scrollY) return {backgroundColor: 'rgba(255,255,255,0)'};
     const opacity = interpolate(scrollY.value, [0, 180], [0, 1]);
     return {backgroundColor: `rgba(255,255,255,${opacity})`};
   });
 
   return (
-    <StickyView style={[bgColorChnages]}>
+    <AnimatedStickyView style={[bgColorChnages]}>
       <TouchableOpacity
         style={styles.searchContainer}
         activeOpacity={0.8}
@@ -47,7 +51,7 @@ export default function SearchInputBox(props) {
           <Ionicons name="mic" size={20} color={COLORS.BLACK} /> */}
       </TouchableOpacity>
       <Animated.View style={[styles.container, animatedShadow]}></Animated.View>
-    </StickyView>
+    </AnimatedStickyView>
   );
 }
 
