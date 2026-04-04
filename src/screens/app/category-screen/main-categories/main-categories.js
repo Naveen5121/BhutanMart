@@ -38,6 +38,7 @@ function MainCategories({props}) {
   const [banner, setBanner] = useState([]);
   const [subcategories, setSubcategories] = useState({}); // Store subcategories per main_category
   const scrollRef = useRef(null);
+  const scrollY = useRef(new Animated.Value(0)).current;
   const backToTopAnim = useRef(new Animated.Value(0)).current;
 
   async function fetchData() {
@@ -141,23 +142,30 @@ function MainCategories({props}) {
       <View style={styles.panelContainer}>
         <View style={styles.transparent}>
           <AnimatedHeader
+            scrollY={scrollY}
             showNotice={() => {}}
             logOut={() => {
               navigation.navigate('Labels');
             }}
           />
-          <SearchInputBox />
+          <SearchInputBox scrollY={scrollY} />
         </View>
 
-        <ScrollView
+        <Animated.ScrollView
           ref={scrollRef}
           nestedScrollEnabled
           style={styles.panelContainer}
           showsVerticalScrollIndicator={false}
-          onScroll={event => {
-            const y = event.nativeEvent.contentOffset.y;
-            setShowBackToTop(y > 180);
-          }}
+          onScroll={Animated.event(
+            [{nativeEvent: {contentOffset: {y: scrollY}}}],
+            {
+              useNativeDriver: false,
+              listener: event => {
+                const y = event.nativeEvent.contentOffset.y;
+                setShowBackToTop(y > 180);
+              },
+            },
+          )}
           scrollEventThrottle={16}>
           {/*Categories Content */}
           <View style={{paddingHorizontal: 10}}>
@@ -199,7 +207,7 @@ function MainCategories({props}) {
               Developed By Alpine Technologies
             </Text>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
     </View>
   );

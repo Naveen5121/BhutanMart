@@ -26,6 +26,7 @@ function HomeScreen(props) {
   const [isLoading, setIsLoading] = useState(true);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const scrollRef = useRef(null);
+  const scrollY = useRef(new Animated.Value(0)).current;
   const backToTopAnim = useRef(new Animated.Value(0)).current;
 
   async function fetchData() {
@@ -93,23 +94,30 @@ function HomeScreen(props) {
       <View style={styles.panelContainer}>
         <View style={styles.transparent}>
           <AnimatedHeader
+            scrollY={scrollY}
             showNotice={() => {}}
             logOut={() => {
               navigation.navigate('Labels');
             }}
           />
-          <SearchInputBox />
+          <SearchInputBox scrollY={scrollY} />
         </View>
 
-        <ScrollView
+        <Animated.ScrollView
           ref={scrollRef}
           nestedScrollEnabled
           style={styles.panelContainer}
           showsVerticalScrollIndicator={false}
-          onScroll={event => {
-            const y = event.nativeEvent.contentOffset.y;
-            setShowBackToTop(y > 180);
-          }}
+          onScroll={Animated.event(
+            [{nativeEvent: {contentOffset: {y: scrollY}}}],
+            {
+              useNativeDriver: false,
+              listener: event => {
+                const y = event.nativeEvent.contentOffset.y;
+                setShowBackToTop(y > 180);
+              },
+            },
+          )}
           scrollEventThrottle={16}>
           <ContentContainer />
 
@@ -119,7 +127,7 @@ function HomeScreen(props) {
               Developed By Alpine Technologies
             </Text>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
     </View>
   );

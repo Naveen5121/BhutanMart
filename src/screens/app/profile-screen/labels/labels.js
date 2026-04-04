@@ -40,7 +40,7 @@ export default function Labels(props) {
       image: ICONS.BOY,
 
       onPress: () => {
-        props.navigation.navigate('Items_');
+        props.navigation.navigate('Home', {screen: 'Items_'});
       },
     },
     /* {
