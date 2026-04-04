@@ -1,14 +1,29 @@
 import React, {useRef, useState, useEffect} from 'react';
-import Carousel from 'react-native-snap-carousel';
-import {View, Dimensions, StyleSheet, Image} from 'react-native';
+import {View, Dimensions, StyleSheet, Image, FlatList} from 'react-native';
 import {COLORS} from '../constants/colors';
 // import {IMAGES} from '../constants/images';
 // import ImageLoader from './image-loader';
 const {width} = Dimensions.get('window');
 
 export default function ProductImagesCarousel({banner}) {
-  const carouselRef = useRef(null);
+  const listRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (!banner?.length || banner.length < 2) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setActiveIndex(prev => {
+        const next = (prev + 1) % banner.length;
+        listRef.current?.scrollToIndex({index: next, animated: true});
+        return next;
+      });
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [banner]);
 
   const renderItem = ({item}) => {
     return (
@@ -20,28 +35,27 @@ export default function ProductImagesCarousel({banner}) {
 
   return (
     <View style={styles.container}>
-      <Carousel
-        ref={carouselRef}
-        sliderWidth={width}
-        sliderHeight={width}
-        itemWidth={width}
+      <FlatList
+        ref={listRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
         data={banner}
+        keyExtractor={(item, index) => `${item?.id || index}`}
         renderItem={renderItem}
-        hasParallaxImages={true}
-        autoplay={true}
-        loop={true}
-        onSnapToItem={x => {
-          setActiveIndex(x);
+        onMomentumScrollEnd={event => {
+          const index = Math.round(event.nativeEvent.contentOffset.x / width);
+          setActiveIndex(index);
         }}
+        getItemLayout={(_, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
       />
       <View style={styles.dotContainer}>
-        {banner.map((data, i) => (
-          <View
-            key={i}
-            style={
-              activeIndex === parseInt(data.id) ? styles.activeDot : styles.dot
-            }
-          />
+        {banner.map((_, i) => (
+          <View key={i} style={activeIndex === i ? styles.activeDot : styles.dot} />
         ))}
       </View>
     </View>

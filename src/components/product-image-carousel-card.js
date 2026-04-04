@@ -7,6 +7,7 @@ import {
   Dimensions,
   TouchableOpacity,
   Image,
+  FlatList,
 } from 'react-native';
 import {COLORS} from '../constants/colors';
 import {FONT_FAMILY} from '../constants/font-family';
@@ -14,11 +15,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 var {width} = Dimensions.get('window');
 import {useNavigation} from '@react-navigation/native';
 
-import Carousel from 'react-native-snap-carousel';
-
 export default function ProductImageCarouselCard({image}) {
   const navigation = useNavigation();
-  const carouselRef = useRef(null);
+  const listRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const banner = [0, 1, 2, 3];
   const renderItem = ({item}) => {
@@ -38,27 +37,30 @@ export default function ProductImageCarouselCard({image}) {
   return (
     <View style={styles.card}>
       <View style={styles.carouselContainer}>
-        <Carousel
-          ref={carouselRef}
-          sliderWidth={width / 2 - 25}
-          // sliderHeight={width / 2}
-          itemWidth={width / 2 - 25}
+        <FlatList
+          ref={listRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
           data={banner}
+          keyExtractor={item => `${item}`}
           renderItem={renderItem}
-          hasParallaxImages={true}
-          loop={false}
-          onSnapToItem={x => {
-            setActiveIndex(x);
+          onMomentumScrollEnd={event => {
+            const itemWidth = width / 2 - 25;
+            const index = Math.round(
+              event.nativeEvent.contentOffset.x / itemWidth,
+            );
+            setActiveIndex(index);
           }}
+          getItemLayout={(_, index) => ({
+            length: width / 2 - 25,
+            offset: (width / 2 - 25) * index,
+            index,
+          })}
         />
         <View style={styles.dotContainer}>
-          {banner.map((data, i) => (
-            <View
-              key={i}
-              style={
-                activeIndex === parseInt(data) ? styles.activeDot : styles.dot
-              }
-            />
+          {banner.map((_, i) => (
+            <View key={i} style={activeIndex === i ? styles.activeDot : styles.dot} />
           ))}
         </View>
         <TouchableOpacity style={styles.wishlist}>

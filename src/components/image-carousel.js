@@ -1,46 +1,64 @@
 import React, {useRef, useState, useEffect} from 'react';
-import Carousel from 'react-native-snap-carousel';
-import {View, Dimensions, StyleSheet, Image} from 'react-native';
+import {View, Dimensions, StyleSheet, Image, FlatList} from 'react-native';
 import {COLORS} from '../constants/colors';
 
 const {width} = Dimensions.get('window');
 
 export default function ImageCarousel({banner}) {
-  const carouselRef = useRef(null);
+  const listRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const [_, setBanner] = useState([]);
+  useEffect(() => {
+    if (!banner?.length || banner.length < 2) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setActiveIndex(prev => {
+        const next = (prev + 1) % banner.length;
+        listRef.current?.scrollToIndex({index: next, animated: true});
+        return next;
+      });
+    }, 2800);
+
+    return () => clearInterval(timer);
+  }, [banner]);
 
   const renderItem = ({item}) => {
     return (
-      <>
-        <View style={styles.item} key={item.id}>
-          <Image source={{uri: item.image}} style={styles.image} />
-        </View>
-        <View style={styles.dotContainer}>
-          {banner.map((data, i) => (
-            <View
-              key={i}
-              style={item.id === data.id ? styles.activeDot : styles.dot}
-            />
-          ))}
-        </View>
-      </>
+      <View style={styles.item}>
+        <Image source={{uri: item.image}} style={styles.image} />
+      </View>
     );
   };
 
   return (
     <View style={styles.container}>
-      <Carousel
-        ref={carouselRef}
-        sliderWidth={width - 20}
-        sliderHeight={width}
-        itemWidth={width - 60}
+      <FlatList
+        ref={listRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
         data={banner}
+        keyExtractor={(item, index) => `${item?.id || index}`}
         renderItem={renderItem}
-        hasParallaxImages={true}
-        autoplay={true}
-        loop={true}
+        onMomentumScrollEnd={event => {
+          const index = Math.round(
+            event.nativeEvent.contentOffset.x / (width - 60),
+          );
+          setActiveIndex(index);
+        }}
+        getItemLayout={(_, index) => ({
+          length: width - 60,
+          offset: (width - 60) * index,
+          index,
+        })}
       />
+      <View style={styles.dotContainer}>
+        {banner.map((_, i) => (
+          <View key={i} style={activeIndex === i ? styles.activeDot : styles.dot} />
+        ))}
+      </View>
     </View>
   );
 }
