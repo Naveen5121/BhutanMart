@@ -30,6 +30,8 @@ export default function OnboardingScreen(props) {
   const keyboardOffsetHeight = useKeyboardOffsetHeight();
 
   const animatedValue = useRef(new Animated.Value(0)).current;
+  const logoPulse = useRef(new Animated.Value(1)).current;
+  const contentEnter = useRef(new Animated.Value(0)).current;
   const [phoneNo, setPhoneNo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -86,6 +88,32 @@ export default function OnboardingScreen(props) {
     return () => clearInterval(timer);
   }, [windowWidth]);
 
+  useEffect(() => {
+    Animated.timing(contentEnter, {
+      toValue: 1,
+      duration: 420,
+      useNativeDriver: true,
+    }).start();
+
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(logoPulse, {
+          toValue: 1.06,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(logoPulse, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    pulse.start();
+
+    return () => pulse.stop();
+  }, [contentEnter, logoPulse]);
+
   return (
     <View style={styles.container} pointerEvents="auto">
       <ScrollView
@@ -109,8 +137,25 @@ export default function OnboardingScreen(props) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.subContainer}
         style={{transform: [{translateY: animatedValue}]}}>
-        <View style={styles.content}>
-          <Image source={ICONS.BOY} style={styles.logo} />
+        <Animated.View
+          style={[
+            styles.content,
+            {
+              opacity: contentEnter,
+              transform: [
+                {
+                  translateY: contentEnter.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [18, 0],
+                  }),
+                },
+              ],
+            },
+          ]}>
+          <Animated.Image
+            source={ICONS.BOY}
+            style={[styles.logo, {transform: [{scale: logoPulse}]}]}
+          />
           <Text style={styles.title}>Bhutan Mart</Text>
           <Text style={styles.title}></Text>
           <View style={styles.flexRow}>
@@ -136,7 +181,7 @@ export default function OnboardingScreen(props) {
             isLoading={isLoading}
             disabled={phoneNo?.length !== 10}
           />
-        </View>
+        </Animated.View>
       </Animated.ScrollView>
       {/* <CustomBtn title="Lets Start" /> */}
     </View>

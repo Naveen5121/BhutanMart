@@ -40,6 +40,7 @@ function MainCategories({props}) {
   const scrollRef = useRef(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const backToTopAnim = useRef(new Animated.Value(0)).current;
+  const screenEnterAnim = useRef(new Animated.Value(0)).current;
 
   async function fetchData() {
     setIsCategoryLoading(true);
@@ -109,6 +110,14 @@ function MainCategories({props}) {
     }).start();
   }, [showBackToTop, backToTopAnim]);
 
+  useEffect(() => {
+    Animated.timing(screenEnterAnim, {
+      toValue: 1,
+      duration: 380,
+      useNativeDriver: true,
+    }).start();
+  }, [screenEnterAnim]);
+
   return (
     <View style={{flex: 1, backgroundColor: COLORS.WHITE}}>
       <Animated.View
@@ -139,7 +148,21 @@ function MainCategories({props}) {
         </TouchableOpacity>
       </Animated.View>
 
-      <View style={styles.panelContainer}>
+      <Animated.View
+        style={[
+          styles.panelContainer,
+          {
+            opacity: screenEnterAnim,
+            transform: [
+              {
+                translateY: screenEnterAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [14, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         <View style={styles.transparent}>
           <AnimatedHeader
             scrollY={scrollY}
@@ -208,7 +231,7 @@ function MainCategories({props}) {
             </Text>
           </View>
         </Animated.ScrollView>
-      </View>
+      </Animated.View>
     </View>
   );
 }
