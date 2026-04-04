@@ -1,29 +1,15 @@
 import {
   View,
   Text,
-  Animated as RNAnimated,
+  Animated,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import React, {useEffect, useState, useRef} from 'react';
 import styles from './style';
-import NoticeAnimation from '../notice-animation/notice-animation';
-import {NoticeHeight} from '../../../constants/notice';
-import {
-  withCollapsibleContext,
-  CollapsibleContainer,
-  CollapsibleFlatList,
-  CollapsibleScrollView,
-  CollapsibleHeaderContainer,
-  useCollapsibleContext,
-} from '@r0b0t3d/react-native-collapsible';
 import AnimatedHeader from '../animation/animated-header/animated-header';
 import SearchInputBox from '../../../components/SearchInputBox';
 import ContentContainer from '../ContentContainer/ContentContainer';
-import Animated, {
-  useAnimatedStyle,
-  withTiming,
-  useSharedValue,
-} from 'react-native-reanimated';
 import {COLORS} from '../../../constants/colors';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {AuthContext} from '../../../../auth-context';
@@ -38,6 +24,8 @@ function HomeScreen(props) {
   const {updateUserProfile, signOut} = context?.authContext || {};
 
   const [isLoading, setIsLoading] = useState(true);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const scrollRef = useRef(null);
 
   async function fetchData() {
     try {
@@ -59,94 +47,48 @@ function HomeScreen(props) {
     }
   }
 
-  const NOTICE_HEIGHT = -(NoticeHeight + 12);
-
-  const {scrollY, expand} = useCollapsibleContext();
-  const previousScroll = useSharedValue(0);
-
-  const backToTopStyle = useAnimatedStyle(() => {
-    if (!scrollY) return {opacity: 0};
-    const isScrollingUp =
-      scrollY.value < previousScroll.value && scrollY.value > 180;
-    const opacity = withTiming(isScrollingUp ? 1 : 0, {duration: 300});
-    const translateY = withTiming(isScrollingUp ? 0 : 10, {duration: 300});
-
-    previousScroll.value = scrollY.value;
-    return {
-      opacity,
-      transform: [{translateY}],
-    };
-  });
-  const noticePosition = useRef(new RNAnimated.Value(NOTICE_HEIGHT)).current;
-
-  const slideUp = () => {
-    RNAnimated.timing(noticePosition, {
-      toValue: NOTICE_HEIGHT,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  };
-
-  const slideDown = () => {
-    RNAnimated.timing(noticePosition, {
-      toValue: 0,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  };
-
-  useEffect(() => {
-    slideDown();
-    const timeout = setTimeout(() => {
-      slideUp();
-    }, 3500);
-    return () => clearTimeout(timeout);
-  }, []);
-
   useEffect(() => {
     fetchData();
   }, [isVisible]);
 
   return (
     <View style={{flex: 1, backgroundColor: COLORS.WHITE}}>
-      <Animated.View style={[styles.backtopBtn, backToTopStyle]}>
-        <TouchableOpacity
-          style={styles.topBtn}
-          onPress={() => {
-            scrollY.value = 0;
-            expand();
-          }}>
-          <Ionicons
-            name="arrow-up-circle-outline"
-            color={COLORS.WHITE}
-            size={12}
-          />
-          <Text style={styles.backtotop}>Back to Top</Text>
-        </TouchableOpacity>
-      </Animated.View>
+      {showBackToTop ? (
+        <View style={styles.backtopBtn}>
+          <TouchableOpacity
+            style={styles.topBtn}
+            onPress={() => scrollRef.current?.scrollTo({y: 0, animated: true})}>
+            <Ionicons
+              name="arrow-up-circle-outline"
+              color={COLORS.WHITE}
+              size={12}
+            />
+            <Text style={styles.backtotop}>Back to Top</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
-      <CollapsibleContainer style={styles.panelContainer}>
-        <CollapsibleHeaderContainer style={styles.transparent}>
+      <View style={styles.panelContainer}>
+        <View style={styles.transparent}>
           <AnimatedHeader
-            showNotice={() => {
-              slideDown();
-              const timeout = setTimeout(() => {
-                slideUp();
-              }, 3500);
-              return () => clearTimeout(timeout);
-            }}
+            showNotice={() => {}}
             logOut={() => {
               navigation.navigate('Labels');
             }}
           />
           <SearchInputBox />
-        </CollapsibleHeaderContainer>
+        </View>
 
-        <CollapsibleScrollView
+        <ScrollView
+          ref={scrollRef}
           nestedScrollEnabled
           style={styles.panelContainer}
-          showsVerticalScrollIndicator={false}>
-          {/*HomeScreen Content */}
+          showsVerticalScrollIndicator={false}
+          onScroll={event => {
+            const y = event.nativeEvent.contentOffset.y;
+            setShowBackToTop(y > 180);
+          }}
+          scrollEventThrottle={16}>
           <ContentContainer />
 
           <View style={{backgroundColor: '#f8f8f8', padding: 20}}>
@@ -155,15 +97,10 @@ function HomeScreen(props) {
               Developed By Alpine Technologies
             </Text>
           </View>
-        </CollapsibleScrollView>
-      </CollapsibleContainer>
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
-export default withCollapsibleContext(HomeScreen);
-{
-  /* <NoticeAnimation noticePosition={noticePosition}>
-     
-    </NoticeAnimation> */
-}
+export default HomeScreen;

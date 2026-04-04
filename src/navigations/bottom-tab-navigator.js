@@ -6,10 +6,6 @@ import {COLORS} from '../constants/colors';
 
 import {FONT_FAMILY} from '../constants/font-family';
 import {ICONS} from '../constants/icons';
-import HomeNavigator from './home-navigator';
-import CategoryNavigator from './category-navigator';
-import ProfileNavigator from './profile-navigator';
-import TopTabNavigator from '../screens/app/order/order-top-tabs/top-tab-navigator';
 
 const Tab = createBottomTabNavigator();
 
@@ -60,7 +56,7 @@ export default function BottomTabNavigator() {
       })}>
       <Tab.Screen
         name="Home_"
-        component={HomeNavigator}
+        getComponent={() => require('./home-navigator').default}
         options={{
           tabBarLabel: 'Home',
           headerShown: false,
@@ -69,14 +65,16 @@ export default function BottomTabNavigator() {
 
       <Tab.Screen
         name="More_"
-        component={CategoryNavigator}
+        getComponent={() => require('./category-navigator').default}
         options={{
           tabBarLabel: 'Category',
         }}
       />
       <Tab.Screen
         name="Items_"
-        component={TopTabNavigator}
+        getComponent={
+          () => require('../screens/app/order/order-top-tabs/top-tab-navigator').default
+        }
         options={{
           tabBarLabel: 'Reorder',
           headerShown: true,

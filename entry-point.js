@@ -3,8 +3,6 @@ import {StatusBar, Platform, Alert, Linking} from 'react-native';
 import {AuthContext} from './auth-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from 'react-native-splash-screen';
-import AuthNavigator from './src/navigations/auth-navigator';
-import AppNavigator from './src/navigations/app-navigator';
 import API from './src/actions/api';
 import Geolocation from 'react-native-geolocation-service';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
@@ -246,13 +244,17 @@ export default function App() {
           cartCount: state.cartCount,
           location: state.location,
         }}>
-        {state.isLoading ? null : state.userToken &&
-          state.userId &&
-          state.location ? (
-          <AppNavigator />
-        ) : (
-          <AuthNavigator />
-        )}
+        {state.isLoading
+          ? null
+          : (() => {
+              const shouldShowApp =
+                state.userToken && state.userId && state.location;
+              const Navigator = shouldShowApp
+                ? require('./src/navigations/app-navigator').default
+                : require('./src/navigations/auth-navigator').default;
+
+              return <Navigator />;
+            })()}
       </AuthContext.Provider>
     </>
   );
