@@ -1,9 +1,6 @@
 import React from 'react';
 
-import {
-  NavigationContainer,
-  useNavigationState,
-} from '@react-navigation/native';
+import {NavigationContainer} from '@react-navigation/native';
 
 import {StatusBar, StyleSheet, Text} from 'react-native';
 import {COLORS} from '../constants/colors';
@@ -18,9 +15,39 @@ import FloatingCartButton from '../components/floatingcartBtn';
 
 const Stack = createNativeStackNavigator();
 
+function getActiveRouteName(state) {
+  if (!state || !state.routes || state.index == null) {
+    return null;
+  }
+
+  const route = state.routes[state.index];
+  if (route.state) {
+    return getActiveRouteName(route.state);
+  }
+
+  return route.name;
+}
+
 export default function AppNavigator({}) {
+  const navigationRef = React.useRef(null);
+  const [currentRoute, setCurrentRoute] = React.useState('Home');
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={() => {
+        const rootState = navigationRef.current?.getRootState();
+        const routeName = getActiveRouteName(rootState);
+        if (routeName) {
+          setCurrentRoute(routeName);
+        }
+      }}
+      onStateChange={state => {
+        const routeName = getActiveRouteName(state);
+        if (routeName) {
+          setCurrentRoute(routeName);
+        }
+      }}>
       <StatusBar
         translucent={true}
         backgroundColor={'transparent'}
@@ -137,7 +164,7 @@ export default function AppNavigator({}) {
         />
       </Stack.Navigator>
       {/* Move the floating button here */}
-      <ConditionalFloatingCartButton />
+      <ConditionalFloatingCartButton currentRoute={currentRoute} />
     </NavigationContainer>
   );
 }
@@ -151,16 +178,8 @@ const hiddenScreens = [
   'EditProfile',
 ];
 
-function ConditionalFloatingCartButton() {
-  const state = useNavigationState(state => state);
-
-  if (!state || !state.routes || state.index === undefined) {
-    return null; // Prevent crash if state is not available
-  }
-
-  const currentScreen = state.routes[state.index]?.name;
-
-  return !hiddenScreens.includes(currentScreen) ? <FloatingCartButton /> : null;
+function ConditionalFloatingCartButton({currentRoute}) {
+  return !hiddenScreens.includes(currentRoute) ? <FloatingCartButton /> : null;
 }
 
 const styles = StyleSheet.create({
