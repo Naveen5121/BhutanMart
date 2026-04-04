@@ -17,7 +17,6 @@ var {width, height} = Dimensions.get('window');
 import {useNavigation} from '@react-navigation/native';
 
 //import ImageLoader from './image-loader';
-import {AirbnbRating} from 'react-native-elements';
 import {screenHeight} from '../constants/notice';
 
 export default function SimilarProductCard({

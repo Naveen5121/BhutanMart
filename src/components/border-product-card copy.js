@@ -17,7 +17,6 @@ var {width, height} = Dimensions.get('window');
 import {useNavigation} from '@react-navigation/native';
 
 //import ImageLoader from './image-loader';
-import {AirbnbRating} from 'react-native-elements';
 
 export default function BorderProductCard({
   item,
@@ -84,13 +83,11 @@ export default function BorderProductCard({
             {item.name}
           </Text>
           <View style={styles.rateContainer}>
-            <AirbnbRating
-              size={10}
-              showRating={false}
-              count={5}
-              defaultRating={4.5}
-              starContainerStyle={{gap: -1}}
-            />
+            <View style={styles.starsContainer}>
+              {[1, 2, 3, 4, 5].map(star => (
+                <Ionicons key={star} name="star" size={10} color={COLORS.GOLDEN} />
+              ))}
+            </View>
             <Text style={styles.ratenumber}>(205)</Text>
           </View>
           <Text style={styles.wieght}>1 Pcs</Text>
@@ -214,6 +211,11 @@ const styles = StyleSheet.create({
   rateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  starsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 1,
   },
   ratenumber: {
     fontSize: 8,
