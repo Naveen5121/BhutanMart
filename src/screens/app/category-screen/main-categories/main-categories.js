@@ -1,23 +1,13 @@
 import {
   View,
   Text,
-  Animated as RNAnimated,
+  Animated,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import React, {useEffect, useState, useRef} from 'react';
 import styles from './style';
 //import NoticeAnimation from '../notice-animation/notice-animation';
-
-import {
-  withCollapsibleContext,
-  CollapsibleContainer,
-  CollapsibleFlatList,
-  CollapsibleScrollView,
-  CollapsibleHeaderContainer,
-  useCollapsibleContext,
-} from '@r0b0t3d/react-native-collapsible';
-
-import Animated, {useAnimatedStyle, withTiming} from 'react-native-reanimated';
 
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -28,9 +18,9 @@ import SearchInputBox from '../../../../components/SearchInputBox';
 import {COLORS} from '../../../../constants/colors';
 import {AuthContext} from '../../../../../auth-context';
 import API from '../../../../actions/api';
+import ToastAlertMsg from '../../../../components/toast-alert-msg';
 
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
-import {NoticeHeight} from '../../../../constants/notice';
 import CategoryCard from '../../../../components/category-card';
 
 function MainCategories({props}) {
@@ -42,10 +32,13 @@ function MainCategories({props}) {
   const emptyArray = Array.from({length: 8}, (_, index) => index);
   const [isLoading, setIsLoading] = useState(true);
   const [isCategoryLoading, setIsCategoryLoading] = useState(true);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [category, setCategory] = useState([]);
   const [mainCategory, setMainCategory] = useState([]);
   const [banner, setBanner] = useState([]);
   const [subcategories, setSubcategories] = useState({}); // Store subcategories per main_category
+  const scrollRef = useRef(null);
+  const backToTopAnim = useRef(new Animated.Value(0)).current;
 
   async function fetchData() {
     setIsCategoryLoading(true);
@@ -103,62 +96,39 @@ function MainCategories({props}) {
     setSubcategories(subcategoriesData);
   }
 
-  const NOTICE_HEIGHT = -(NoticeHeight + 12);
-
-  const {scrollY, expand} = useCollapsibleContext();
-  const previousScroll = useRef(0);
-
-  const backToTopStyle = useAnimatedStyle(() => {
-    const isScrollingUp =
-      scrollY.value < previousScroll.current && scrollY.value > 180;
-    const opacity = withTiming(isScrollingUp ? 1 : 0, {duration: 300});
-    const translateY = withTiming(isScrollingUp ? 0 : 10, {duration: 300});
-
-    previousScroll.current = scrollY.value;
-    return {
-      opacity,
-      transform: [{translateY}],
-    };
-  });
-  const noticePosition = useRef(new RNAnimated.Value(NOTICE_HEIGHT)).current;
-
-  const slideUp = () => {
-    RNAnimated.timing(noticePosition, {
-      toValue: NOTICE_HEIGHT,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  };
-
-  const slideDown = () => {
-    RNAnimated.timing(noticePosition, {
-      toValue: 0,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  };
-
-  useEffect(() => {
-    slideDown();
-    const timeout = setTimeout(() => {
-      slideUp();
-    }, 3500);
-    return () => clearTimeout(timeout);
-  }, []);
-
   useEffect(() => {
     fetchData();
   }, [isVisible]);
 
+  useEffect(() => {
+    Animated.timing(backToTopAnim, {
+      toValue: showBackToTop ? 1 : 0,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [showBackToTop, backToTopAnim]);
+
   return (
     <View style={{flex: 1, backgroundColor: COLORS.WHITE}}>
-      <Animated.View style={[styles.backtopBtn, backToTopStyle]}>
+      <Animated.View
+        pointerEvents={showBackToTop ? 'auto' : 'none'}
+        style={[
+          styles.backtopBtn,
+          {
+            opacity: backToTopAnim,
+            transform: [
+              {
+                translateY: backToTopAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [10, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         <TouchableOpacity
           style={styles.topBtn}
-          onPress={() => {
-            scrollY.value = 0;
-            expand();
-          }}>
+          onPress={() => scrollRef.current?.scrollTo({y: 0, animated: true})}>
           <Ionicons
             name="arrow-up-circle-outline"
             color={COLORS.WHITE}
@@ -168,27 +138,27 @@ function MainCategories({props}) {
         </TouchableOpacity>
       </Animated.View>
 
-      <CollapsibleContainer style={styles.panelContainer}>
-        <CollapsibleHeaderContainer style={styles.transparent}>
+      <View style={styles.panelContainer}>
+        <View style={styles.transparent}>
           <AnimatedHeader
-            showNotice={() => {
-              slideDown();
-              const timeout = setTimeout(() => {
-                slideUp();
-              }, 3500);
-              return () => clearTimeout(timeout);
-            }}
+            showNotice={() => {}}
             logOut={() => {
               navigation.navigate('Labels');
             }}
           />
           <SearchInputBox />
-        </CollapsibleHeaderContainer>
+        </View>
 
-        <CollapsibleScrollView
+        <ScrollView
+          ref={scrollRef}
           nestedScrollEnabled
           style={styles.panelContainer}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          onScroll={event => {
+            const y = event.nativeEvent.contentOffset.y;
+            setShowBackToTop(y > 180);
+          }}
+          scrollEventThrottle={16}>
           {/*Categories Content */}
           <View style={{paddingHorizontal: 10}}>
             {isCategoryLoading ? (
@@ -229,13 +199,13 @@ function MainCategories({props}) {
               Developed By Alpine Technologies
             </Text>
           </View>
-        </CollapsibleScrollView>
-      </CollapsibleContainer>
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
-export default withCollapsibleContext(MainCategories);
+export default MainCategories;
 {
   /* <NoticeAnimation noticePosition={noticePosition}>
      
